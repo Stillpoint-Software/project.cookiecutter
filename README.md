@@ -122,7 +122,7 @@ This template depends on a workflow stored in **`shared-workflows`**:
 | `create_release.yml`          | Creating the release to publish to Nuget.                                                                  |
 | `create_test_report.yml`      | Turns uploaded .trx into a GitHub Checks report.                                                           |
 | `run_tests.yml`               | Builds and tests the solution. Uploads .trx as artifacts.                                                  |
-| `pack_and_publish.yml`        | Packs and Publishes artifacts to Nuget.                                                                    |
+| `manage_package.yml`          | Packs and publishes to NuGet when a release is published; unlists a version when run by hand.              |
 | `format.yml`                  | Automatically formats C# with                                                                              |
 | `issue_branch.yml`            | Creates a branch when issues.                                                                              |
 
@@ -136,6 +136,38 @@ This template depends on a workflow stored in **`shared-workflows`**:
 2. **Settings → Secrets and variables → Actions → Variables**  
    - `TEMPLATE_UPDATE_BRANCH = <branch-to-update>`
    - `SOLUTION_NAME = <solutionname.slnx>`
+
+3. **Settings → Secrets and variables → Actions → Secrets** (organization or repository)
+   - `NUGET_USER = <nuget.org profile name of the policy creator>`, for Trusted Publishing.
+   - `NUGET_API_KEY`, only if `NUGET_USER` is unset. The workflow then publishes with the key.
+
+### NuGet Trusted Publishing policy
+
+`manage_package.yml` publishes when a release is published, and unlists a version when
+run by hand. With `NUGET_USER` set, both sign in to nuget.org through Trusted Publishing,
+so no API key is involved. Before the first release, add a policy on nuget.org (your
+username menu → Trusted Publishing → Create):
+
+| Field | Value |
+|:--|:--|
+| Package Owner | the nuget.org account or organization that owns the packages |
+| Repository Owner | the GitHub organization (`github_organization`) |
+| Repository | this repository's name |
+| Workflow File | `manage_package.yml` |
+| Environment | leave empty |
+| Scopes | Push new packages and package versions; Unlist or relist package versions |
+| Glob Patterns and Packages | the package ID prefix, for example `<assembly_name>.*` |
+
+A policy matches one repository and one workflow file, which is why publishing and
+unlisting share `manage_package.yml`. Without the policy, the publish fails with a 401.
+A private repository's policy stays temporary until its first successful use, which
+must come within 7 days. nuget.org's Edit form loads with the scopes and the glob
+cleared, so re-tick both scopes and re-enter the glob before saving an edit.
+
+To unlist a version, run **Manage Package** by hand with the package ID and version.
+Leave **dry run** ticked the first time: it signs in and stops, which checks the policy.
+An exact-version reference still restores an unlisted version, including a dependency's
+lower bound.
 
 ### Scheduled update behaviour
 

@@ -21,10 +21,9 @@
     <File Path=".github/workflows/create_test_report.yml" />
     <File Path=".github/workflows/format.yml" />
     <File Path=".github/workflows/issue_branch.yml" />
-    <File Path=".github/workflows/pack_and_publish.yml" />
+    <File Path=".github/workflows/manage_package.yml" />
     <File Path=".github/workflows/project_template_update.yml" />
     <File Path=".github/workflows/run_tests.yml" />
-    <File Path=".github/workflows/unlist_package.yml" />
   </Folder>
   <Folder Name="/Solution Tests/">
     <Project Path="tests/{{cookiecutter.assembly_name}}.Tests/{{cookiecutter.assembly_name}}.Tests.csproj">

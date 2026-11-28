@@ -20,7 +20,7 @@
 
 | Branch    | Action       |
 | --------- | ------------ |
-| `main`    | [![Build status](https://github.com/{{cookiecutter.github_organization}}/{{cookiecutter.assembly_name}}/actions/workflows/pack_publish.yml/badge.svg)](https://github.com/{{cookiecutter.github_organization}}/{{cookiecutter.assembly_name}}/actions/workflows/pack_publish.yml)    
+| `main`    | [![Build status](https://github.com/{{cookiecutter.github_organization}}/{{cookiecutter.assembly_name}}/actions/workflows/manage_package.yml/badge.svg?event=release)](https://github.com/{{cookiecutter.github_organization}}/{{cookiecutter.assembly_name}}/actions/workflows/manage_package.yml)    
 
 # Help
 
