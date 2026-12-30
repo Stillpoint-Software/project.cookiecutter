@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Generate the template with each option set, then build, format-check and test the result.
 
-The tests need Docker.
+The tests need Docker, and the documentation site needs Node.
 
 Usage:
     python tests/check_variants.py                 # every variant
@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,10 +47,11 @@ VARIANTS: dict[str, dict] = {
         "domain_name": "Events",
         "include_openapi": False,
         "include_opentelemetry": False,
+        "include_docs": False,
     },
 }
 
-DOTNET_STEPS = {
+STEPS = {
     "build": ["dotnet", "build", "Billing.slnx", "--nologo", "-v", "q", "-nodeReuse:false"],
     "format": ["dotnet", "format", "Billing.slnx", "--verify-no-changes", "--no-restore"],
     "test": ["dotnet", "test", "Billing.slnx", "--no-build", "--nologo"],
@@ -88,10 +90,17 @@ def check(name: str, root: Path) -> tuple[str | None, str]:
     )
     if code:
         return "generate", output
-    for step, command in DOTNET_STEPS.items():
+    for step, command in STEPS.items():
         code, output = run(command, out / "Billing")
         if code:
             return step, output
+    docs = out / "Billing" / "docs" / "starlight"
+    if docs.exists():
+        npm = shutil.which("npm") or "npm"
+        for step, command in {"docs install": [npm, "ci", "--no-audit", "--no-fund"], "docs build": [npm, "run", "build"]}.items():
+            code, output = run(command, docs)
+            if code:
+                return step, output
     return None, output
 
 

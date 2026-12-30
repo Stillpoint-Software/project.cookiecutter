@@ -26,6 +26,7 @@ The first run may ask you to trust the ASP.NET Core development certificate.
 | `database` | `PostgreSql` or `MongoDb` | `PostgreSql` |
 | `include_openapi` | OpenAPI document and Swagger UI | yes |
 | `include_opentelemetry` | OpenTelemetry traces, metrics and logs | yes |
+| `include_docs` | Documentation site, built with Starlight | yes |
 | `include_oauth` | The API accepts only requests with a valid access token | no |
 | `include_azure_key_vault` | Read secrets from Azure Key Vault | no |
 | `include_azure_storage` | Azure Blob Storage, with an emulator on your machine | no |
@@ -47,6 +48,9 @@ Billing/
     Orders/                     commands, validators, interfaces
     Orders.Persistence/         the database code
     Orders.Api/                 HTTP endpoints
+  docs/
+    site/                       the documentation, in Markdown
+    starlight/                  turns docs/site into a website
   tests/
     Architecture.Tests/         checks the references between projects
     Orders.Tests/
@@ -58,7 +62,7 @@ The domain is built from [Hyperbee.Pipeline](https://github.com/Stillpoint-Softw
 
 ## Change the template
 
-`tests/check_variants.py` generates the template with each option set. It then builds the result, checks its formatting and runs its tests. A pull request runs the same check.
+`tests/check_variants.py` generates the template with each option set. It then builds the result, checks its formatting, runs its tests and builds its documentation site. The tests need Docker, and the site needs Node 22.23.4 or later. A pull request runs the same check.
 
 ```
 python tests/check_variants.py            # every variant

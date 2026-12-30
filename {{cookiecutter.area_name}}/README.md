@@ -1,5 +1,7 @@
 {%- set d = cookiecutter.domain_name -%}
 {%- set e = cookiecutter.entity_name -%}
+<img src="assets/hyperbee.svg" alt="Hyperbee logo" width="96">
+
 # {{cookiecutter.area_name}}
 
 ## Run it
@@ -95,4 +97,16 @@ This also saves the matching settings on your machine. In other environments, se
 `I{{e}}Repository` records each change in {% if cookiecutter.database == "PostgreSql" %}the table `{{d|lower}}.{{e|lower}}_audit`, in the same transaction as the change{% else %}the collection `{{e|lower}}_audit`, right after the change{% endif %}. An entry holds the action, the time, the user and the {{e|lower}} as JSON. {% if cookiecutter.include_oauth %}The user is the `sub` claim of the access token.{% else %}The user stays empty until you add authentication.{% endif %}
 
 The entries are not encrypted. Keep that in mind before you add sensitive fields to `{{e}}`.
+{%- endif %}
+{%- if cookiecutter.include_docs %}
+
+## Documentation
+
+The documentation is Markdown in `docs/site`. To see it as a website, you need Node 22.23.4 or later:
+
+```
+cd docs/starlight
+npm ci
+npm run dev
+```
 {%- endif %}
