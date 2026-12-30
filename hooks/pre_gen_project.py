@@ -25,6 +25,10 @@ if NAMES["entity_name"] in (NAMES["domain_name"], NAMES["area_name"], NAMES["com
     errors.append("entity_name must differ from the company, solution and domain names.")
 if NAMES["domain_name"] == NAMES["area_name"]:
     errors.append("domain_name must differ from area_name.")
+if NAMES["entity_name"] in {"Command", "Context", "Result", "Input", "Task", "Program", "Startup", "Guid"}:
+    errors.append(f"entity_name cannot be {NAMES['entity_name']}: the generated code uses that name.")
+if {{ cookiecutter.include_azure_application_insights }} and not {{ cookiecutter.include_opentelemetry }}:
+    errors.append("include_azure_application_insights needs include_opentelemetry.")
 
 if errors:
     print("\n".join(f"ERROR: {error}" for error in errors), file=sys.stderr)

@@ -5,6 +5,9 @@
 using {{ns}}.Hosting.Health;
 using {{ns}}.{{d}}.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
+{%- if cookiecutter.include_audit %}
+using Microsoft.Extensions.DependencyInjection.Extensions;
+{%- endif %}
 using Microsoft.Extensions.Hosting;
 {%- if cookiecutter.database == "PostgreSql" %}
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -16,7 +19,8 @@ namespace {{ns}}.{{d}}.Persistence.Extensions;
 
 public static class HostBuilderExtensions
 {
-    /// <summary>Adds the {{d}} repository and a startup check of its database.</summary>
+    /// <summary>Adds the {{d}} repository and a startup check of its database.
+{%- if cookiecutter.include_audit %} Needs an ICurrentUser.{% endif %}</summary>
     public static IHostApplicationBuilder Add{{d}}Persistence( this IHostApplicationBuilder builder, string connectionName )
     {
 {%- if cookiecutter.database == "PostgreSql" %}
@@ -36,6 +40,9 @@ public static class HostBuilderExtensions
             .AddMongoDb( provider => provider.GetRequiredService<IMongoDatabase>(), name: "{{d|lower}}-database", tags: [HealthTags.Startup] );
 
         builder.Services.AddSingleton<I{{e}}Repository, {{e}}Repository>();
+{%- endif %}
+{%- if cookiecutter.include_audit %}
+        builder.Services.TryAddSingleton( TimeProvider.System );
 {%- endif %}
 
         return builder;

@@ -12,3 +12,17 @@ CREATE TABLE IF NOT EXISTS {{d|lower}}.{{e|lower}}
     description TEXT,
     created_at  TIMESTAMP WITH TIME ZONE NOT NULL
 );
+{%- if cookiecutter.include_audit %}
+
+CREATE TABLE IF NOT EXISTS {{d|lower}}.{{e|lower}}_audit
+(
+    id         UUID PRIMARY KEY,
+    {{e|lower}}_id   UUID NOT NULL,
+    action     TEXT NOT NULL,
+    changed_by TEXT,
+    changed_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    data       JSONB NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS {{e|lower}}_audit_{{e|lower}}_id ON {{d|lower}}.{{e|lower}}_audit ({{e|lower}}_id, changed_at);
+{%- endif %}

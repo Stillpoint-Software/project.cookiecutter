@@ -19,6 +19,16 @@ internal static class MongoMappings
             map.MapIdMember( x => x.Id ).SetSerializer( new GuidSerializer( GuidRepresentation.Standard ) );
             map.MapMember( x => x.CreatedAt ).SetSerializer( new DateTimeOffsetSerializer( BsonType.DateTime ) );
         } );
+{%- if cookiecutter.include_audit %}
+
+        BsonClassMap.RegisterClassMap<{{e}}Audit>( map =>
+        {
+            map.AutoMap();
+            map.MapIdMember( x => x.Id ).SetSerializer( new GuidSerializer( GuidRepresentation.Standard ) );
+            map.MapMember( x => x.{{e}}Id ).SetSerializer( new GuidSerializer( GuidRepresentation.Standard ) );
+            map.MapMember( x => x.ChangedAt ).SetSerializer( new DateTimeOffsetSerializer( BsonType.DateTime ) );
+        } );
+{%- endif %}
         return true;
     } );
 

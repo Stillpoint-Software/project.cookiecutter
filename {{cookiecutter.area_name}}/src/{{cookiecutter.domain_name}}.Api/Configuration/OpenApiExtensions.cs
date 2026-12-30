@@ -17,6 +17,19 @@ internal static class OpenApiExtensions
         {
             options.SwaggerDoc( "v1", new OpenApiInfo { Title = "{{cookiecutter.area_name}} {{d}}", Version = "v1" } );
             options.IncludeXmlComments( typeof( OpenApiExtensions ).Assembly );
+{%- if cookiecutter.include_oauth %}
+
+            options.AddSecurityDefinition( "Bearer", new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT"
+            } );
+            options.AddSecurityRequirement( document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference( "Bearer", document )] = []
+            } );
+{%- endif %}
         } );
     }
 }

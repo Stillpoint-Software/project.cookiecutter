@@ -21,12 +21,29 @@ from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parent.parent
 
+ALL = {
+    "include_oauth": True,
+    "include_azure_key_vault": True,
+    "include_azure_storage": True,
+    "include_azure_application_insights": True,
+    "include_audit": True,
+}
+
 VARIANTS: dict[str, dict] = {
     "postgres": {"database": "PostgreSql"},
     "mongo": {"database": "MongoDb"},
+    "oauth": {"include_oauth": True},
+    "key-vault": {"include_azure_key_vault": True},
+    "storage": {"include_azure_storage": True},
+    "app-insights": {"include_azure_application_insights": True},
+    # "User" and "Event" also mean something in the generated code or in C#.
+    "audit": {"include_audit": True, "domain_name": "Users"},
+    "postgres-all": {"database": "PostgreSql", **ALL},
+    "mongo-all": {"database": "MongoDb", **ALL},
     # Every option off, and a company name that sorts after the packages.
     "minimal": {
         "company_name": "Zenith",
+        "domain_name": "Events",
         "include_openapi": False,
         "include_opentelemetry": False,
     },

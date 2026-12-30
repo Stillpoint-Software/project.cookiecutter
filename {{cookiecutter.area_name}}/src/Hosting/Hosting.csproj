@@ -5,7 +5,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Lamar.Microsoft.DependencyInjection" />
+{% if cookiecutter.include_azure_key_vault %}    <PackageReference Include="Aspire.Azure.Security.KeyVault" />
+{% endif %}{% if cookiecutter.include_azure_application_insights %}    <PackageReference Include="Azure.Monitor.OpenTelemetry.Exporter" />
+{% endif %}    <PackageReference Include="Lamar.Microsoft.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />
     <PackageReference Include="Serilog.AspNetCore" />

@@ -1,5 +1,5 @@
 {%- set ns = cookiecutter.company_name ~ "." ~ cookiecutter.area_name -%}
-{% if cookiecutter.include_opentelemetry %}using {{ns}}.Hosting.Configuration;
+{% if cookiecutter.include_opentelemetry or cookiecutter.include_azure_key_vault %}using {{ns}}.Hosting.Configuration;
 {% endif -%}
 using {{ns}}.Hosting.Health;
 using {{ns}}.Hosting.Logging;
@@ -14,8 +14,7 @@ namespace {{ns}}.Hosting;
 public static class HostingExtensions
 {
     /// <summary>
-    /// Adds logging, health checks, service discovery and HTTP resilience
-    /// {%- if cookiecutter.include_opentelemetry %}, with OpenTelemetry{% endif %}.
+    /// Adds logging, health checks, {% if cookiecutter.include_opentelemetry %}telemetry, {% endif %}service discovery and HTTP resilience.
     /// Web hosts also get Lamar as their container.
     /// </summary>
     public static TBuilder AddServiceDefaults<TBuilder>( this TBuilder builder )
@@ -23,7 +22,9 @@ public static class HostingExtensions
     {
         if ( builder is WebApplicationBuilder web )
             web.Host.UseLamar();
-
+{% if cookiecutter.include_azure_key_vault %}
+        builder.AddKeyVaultSecrets();
+{% endif %}
         // Logging goes first: it clears the providers that the host added.
         builder.AddDefaultLogging();
 {%- if cookiecutter.include_opentelemetry %}

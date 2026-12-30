@@ -55,3 +55,44 @@ In development, Swagger UI is at `/swagger`. After you change an endpoint, updat
 dotnet build src/{{d}}.Api -p:GenerateOpenApi=true
 ```
 {%- endif %}
+{%- if cookiecutter.include_oauth %}
+
+## Access tokens
+
+Every endpoint except the health checks needs an access token. For local work, let the SDK issue one and paste it into Swagger UI:
+
+```
+dotnet user-jwts create --project src/{{d}}.Api
+```
+
+This also saves the matching settings on your machine. In other environments, set these for your identity provider:
+
+| Setting | Value |
+| --- | --- |
+| `Authentication:Schemes:Bearer:Authority` | Address of the identity provider |
+| `Authentication:Schemes:Bearer:ValidAudiences:0` | Audience that the provider puts in tokens for this API |
+{%- endif %}
+{%- if cookiecutter.include_azure_key_vault or cookiecutter.include_azure_storage or cookiecutter.include_azure_application_insights %}
+
+## Azure
+
+| Setting | Value | On your machine |
+| --- | --- | --- |
+{%- if cookiecutter.include_azure_key_vault %}
+| `ConnectionStrings:key-vault` | Vault address. The app's Azure identity needs to read secrets | Leave it empty, and use `dotnet user-secrets` |
+{%- endif %}
+{%- if cookiecutter.include_azure_storage %}
+| `ConnectionStrings:blobs` | Address of the blob service | `LocalHost` starts an emulator |
+{%- endif %}
+{%- if cookiecutter.include_azure_application_insights %}
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | Connection string of the Application Insights resource | Leave it empty |
+{%- endif %}
+{%- endif %}
+{%- if cookiecutter.include_audit %}
+
+## Audit trail
+
+`I{{e}}Repository` records each change in {% if cookiecutter.database == "PostgreSql" %}the table `{{d|lower}}.{{e|lower}}_audit`, in the same transaction as the change{% else %}the collection `{{e|lower}}_audit`, right after the change{% endif %}. An entry holds the action, the time, the user and the {{e|lower}} as JSON. {% if cookiecutter.include_oauth %}The user is the `sub` claim of the access token.{% else %}The user stays empty until you add authentication.{% endif %}
+
+The entries are not encrypted. Keep that in mind before you add sensitive fields to `{{e}}`.
+{%- endif %}

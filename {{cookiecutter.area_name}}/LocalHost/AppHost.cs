@@ -15,6 +15,12 @@ var database = builder.AddMongoDB( "mongo" )
     .WithDataVolume( "{{cookiecutter.area_name|lower}}-mongo" )
     .AddDatabase( "{{db}}" );
 {%- endif %}
+{%- if cookiecutter.include_azure_storage %}
+
+var blobs = builder.AddAzureStorage( "storage" )
+    .RunAsEmulator()
+    .AddBlobs( "blobs" );
+{%- endif %}
 
 var migrations = builder.AddDotnetProject( "migrations", "../src/Migrations/Migrations.csproj" )
     .WithReference( database )
@@ -23,6 +29,10 @@ var migrations = builder.AddDotnetProject( "migrations", "../src/Migrations/Migr
 builder.AddDotnetProject( "{{d|lower}}-api", "../src/{{d}}.Api/{{d}}.Api.csproj" )
     .WithReference( database )
     .WaitForCompletion( migrations )
+{%- if cookiecutter.include_azure_storage %}
+    .WithReference( blobs )
+    .WaitFor( blobs )
+{%- endif %}
     .WithHttpHealthCheck( "/startup" );
 
 builder.Build().Run();
