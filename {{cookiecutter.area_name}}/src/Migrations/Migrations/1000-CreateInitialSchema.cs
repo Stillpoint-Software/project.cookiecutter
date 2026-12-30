@@ -23,7 +23,13 @@ public class CreateInitialSchema( PostgresResourceRunner<CreateInitialSchema> re
 {%- else %}
 public class CreateInitialSchema( IMongoClient client ) : Migration
 {
-    public override Task UpAsync( CancellationToken cancellationToken = default ) =>
-        client.GetDatabase( "{{db}}" ).CreateCollectionAsync( "{{e|lower}}", options: null, cancellationToken );
+    public override async Task UpAsync( CancellationToken cancellationToken = default )
+    {
+        var database = client.GetDatabase( "{{db}}" );
+        await database.CreateCollectionAsync( "{{e|lower}}", options: null, cancellationToken );
+{%- if cookiecutter.include_audit %}
+        await database.CreateCollectionAsync( "{{e|lower}}_audit", options: null, cancellationToken );
+{%- endif %}
+    }
 }
 {%- endif %}

@@ -1,4 +1,7 @@
 using {{cookiecutter.company_name}}.{{cookiecutter.area_name}}.Hosting.Health;
+{%- if cookiecutter.include_azure_application_insights %}
+using Azure.Monitor.OpenTelemetry.Exporter;
+{%- endif %}
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -36,5 +39,10 @@ internal static class TelemetryExtensions
         // LocalHost sets this address. In other environments, set it to your collector.
         if ( !string.IsNullOrWhiteSpace( builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] ) )
             telemetry.UseOtlpExporter();
+{%- if cookiecutter.include_azure_application_insights %}
+
+        if ( builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"] is { Length: > 0 } connectionString )
+            telemetry.UseAzureMonitorExporter( options => options.ConnectionString = connectionString );
+{%- endif %}
     }
 }

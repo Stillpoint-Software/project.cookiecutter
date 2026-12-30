@@ -20,7 +20,15 @@ public class {{e}}EndpointTests
     public TestContext TestContext { get; set; } = null!;
 
     [TestInitialize]
+{%- if cookiecutter.include_oauth %}
+    public void Initialize()
+    {
+        _client = _factory.CreateClient();
+        _client.DefaultRequestHeaders.Authorization = new( "Bearer", TestTokens.Create() );
+    }
+{%- else %}
     public void Initialize() => _client = _factory.CreateClient();
+{%- endif %}
 
     [TestCleanup]
     public void Cleanup() => _factory.Dispose();

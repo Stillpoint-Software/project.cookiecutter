@@ -11,6 +11,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+{%- if cookiecutter.include_audit %}
+{%- if cookiecutter.database == "PostgreSql" %}
+using Microsoft.EntityFrameworkCore;
+{%- else %}
+using MongoDB.Driver;
+{%- endif %}
+{%- endif %}
 using Testcontainers.{% if cookiecutter.database == "PostgreSql" %}PostgreSql{% else %}MongoDb{% endif %};
 
 namespace {{ns}}.{{d}}.Persistence.Integration.Tests;
@@ -50,6 +57,9 @@ public class {{e}}RepositoryTests
         builder.Configuration.AddInMemoryCollection( [new( "ConnectionStrings:{{db}}", connectionString )] );
         builder.AddServiceDefaults();
         builder.Add{{d}}Persistence( "{{db}}" );
+{%- if cookiecutter.include_audit %}
+        builder.Services.AddSingleton<ICurrentUser, TestUser>();
+{%- endif %}
         _host = builder.Build();
     }
 
@@ -82,7 +92,38 @@ public class {{e}}RepositoryTests
         Assert.IsFalse( await Use( x => x.UpdateAsync( Create( "Missing" ), TestContext.CancellationToken ) ) );
         Assert.AreEqual( changed, await Use( x => x.FindAsync( added.Id, TestContext.CancellationToken ) ) );
     }
+{% if cookiecutter.include_audit %}
+    [TestMethod]
+    public async Task Records_who_changed_what()
+    {
+        var added = Create( "Before" );
+        await Use( x => x.AddAsync( added, TestContext.CancellationToken ) );
+        await Use( x => x.UpdateAsync( added with { Name = "After" }, TestContext.CancellationToken ) );
 
+        await using var scope = _host.Services.CreateAsyncScope();
+{%- if cookiecutter.database == "PostgreSql" %}
+        var entries = await scope.ServiceProvider.GetRequiredService<{{d}}DbContext>().{{e}}Audits
+            .Where( x => x.{{e}}Id == added.Id )
+            .OrderBy( x => x.ChangedAt )
+            .ToListAsync( TestContext.CancellationToken );
+{%- else %}
+        var entries = await scope.ServiceProvider.GetRequiredService<IMongoDatabase>()
+            .GetCollection<{{e}}Audit>( "{{e|lower}}_audit" )
+            .Find( x => x.{{e}}Id == added.Id )
+            .SortBy( x => x.ChangedAt )
+            .ToListAsync( TestContext.CancellationToken );
+{%- endif %}
+
+        CollectionAssert.AreEqual( new[] { "Created", "Updated" }, entries.Select( x => x.Action ).ToArray() );
+        Assert.IsTrue( entries.All( x => x.ChangedBy == "test-user" ) );
+        Assert.Contains( "After", entries[1].Data );
+    }
+
+    private class TestUser : ICurrentUser
+    {
+        public string Id => "test-user";
+    }
+{% endif %}
     [TestMethod]
     public async Task Reports_a_healthy_database()
     {

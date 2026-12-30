@@ -24,6 +24,12 @@ internal sealed class ApiFactory : WebApplicationFactory<Program>
 
         // Nothing listens here. A test that reaches for the database fails.
         builder.UseSetting( "ConnectionStrings:{{db}}", "{% if cookiecutter.database == "PostgreSql" %}Host=localhost;Port=1;Database={{db}}{% else %}mongodb://localhost:1/{{db}}{% endif %}" );
+{%- if cookiecutter.include_oauth %}
+
+        foreach ( var (key, value) in TestTokens.Settings )
+            builder.UseSetting( key, value );
+{%- endif %}
+
         builder.ConfigureTestServices( services =>
         {
             services.AddSingleton( Repository );

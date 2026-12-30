@@ -5,12 +5,20 @@ import shutil
 from pathlib import Path
 
 DOMAIN = "{{ cookiecutter.domain_name }}"
+ENTITY = "{{ cookiecutter.entity_name }}"
 POSTGRES = "{{ cookiecutter.database }}" == "PostgreSql"
 
 # Paths that stay only when the condition is true.
 KEEP = {
     "src/Hosting/Configuration/TelemetryExtensions.cs": {{ cookiecutter.include_opentelemetry }},
     f"src/{DOMAIN}.Api/Configuration/OpenApiExtensions.cs": {{ cookiecutter.include_openapi }},
+    f"src/{DOMAIN}.Api/Configuration/AuthenticationExtensions.cs": {{ cookiecutter.include_oauth }},
+    "src/Hosting/Configuration/KeyVaultExtensions.cs": {{ cookiecutter.include_azure_key_vault }},
+    f"src/{DOMAIN}/Abstractions/ICurrentUser.cs": {{ cookiecutter.include_audit }},
+    f"src/{DOMAIN}.Api/Configuration/HttpCurrentUser.cs": {{ cookiecutter.include_audit }},
+    f"src/{DOMAIN}.Persistence/{ENTITY}Audit.cs": {{ cookiecutter.include_audit }},
+    f"tests/{DOMAIN}.Api.Tests/AuthenticationTests.cs": {{ cookiecutter.include_oauth }},
+    f"tests/{DOMAIN}.Api.Tests/TestTokens.cs": {{ cookiecutter.include_oauth }},
     f"src/{DOMAIN}.Persistence/{DOMAIN}DbContext.cs": POSTGRES,
     f"src/{DOMAIN}.Persistence/MongoMappings.cs": not POSTGRES,
     "src/Migrations/Resources": POSTGRES,

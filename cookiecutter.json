@@ -10,9 +10,14 @@
   ],
   "include_openapi": true,
   "include_opentelemetry": true,
+  "include_oauth": false,
+  "include_azure_key_vault": false,
+  "include_azure_storage": false,
+  "include_azure_application_insights": false,
+  "include_audit": false,
   "license": ["None", "MIT"],
   "database_name": "{{ cookiecutter.area_name | lower }}",
-  "__entity_camel": "{{ cookiecutter.entity_name[:1] | lower }}{{ cookiecutter.entity_name[1:] }}",
+  "__entity_camel": "{{ '@' if cookiecutter.entity_name in ['Base','Case','Checked','Class','Const','Decimal','Default','Delegate','Event','Fixed','Interface','Lock','Namespace','Object','Operator','Params','Return','Switch','Void'] else '' }}{{ cookiecutter.entity_name[:1] | lower }}{{ cookiecutter.entity_name[1:] }}",
   "__prompts__": {
     "company_name": "Company, the first part of every namespace (Acme)",
     "area_name": "Solution name (Billing)",
@@ -22,6 +27,11 @@
     "database": "Database",
     "include_openapi": "Add OpenAPI and Swagger?",
     "include_opentelemetry": "Add OpenTelemetry?",
+    "include_oauth": "Require OAuth access tokens on the API?",
+    "include_azure_key_vault": "Read secrets from Azure Key Vault?",
+    "include_azure_storage": "Add Azure Blob Storage?",
+    "include_azure_application_insights": "Send telemetry to Azure Application Insights? (needs OpenTelemetry)",
+    "include_audit": "Record who changed what?",
     "license": ["None", "MIT"],
   "database_name": "Database name"
   }

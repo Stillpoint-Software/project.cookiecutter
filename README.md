@@ -26,8 +26,15 @@ The first run may ask you to trust the ASP.NET Core development certificate.
 | `database` | `PostgreSql` or `MongoDb` | `PostgreSql` |
 | `include_openapi` | OpenAPI document and Swagger UI | yes |
 | `include_opentelemetry` | OpenTelemetry traces, metrics and logs | yes |
+| `include_oauth` | The API accepts only requests with a valid access token | no |
+| `include_azure_key_vault` | Read secrets from Azure Key Vault | no |
+| `include_azure_storage` | Azure Blob Storage, with an emulator on your machine | no |
+| `include_azure_application_insights` | Send telemetry to Application Insights. Needs OpenTelemetry | no |
+| `include_audit` | Record each change, who made it and when | no |
 | `license` | `None` or `MIT` | `None` |
 | `database_name` | Name of the database | `area_name` in lowercase |
+
+No prompt asks for a secret or an address. The generated README lists the settings that each option reads.
 
 ## What you get
 
