@@ -85,7 +85,7 @@ The domain is built from [Hyperbee.Pipeline](https://github.com/Stillpoint-Softw
 Template Update needs two settings in the client's repository:
 
 - Under Settings > Actions > General, allow GitHub Actions to create pull requests.
-- Add the secret `TEMPLATE_UPDATE_TOKEN`, a token that may write contents, pull requests and workflows. Without it, an update that changes a workflow file fails.
+- Add the secret `TEMPLATE_UPDATE_TOKEN`, a token that may write contents, pull requests and workflows. Without it, an update that changes a workflow file fails. CI on the pull request also waits until someone approves the run.
 
 You can also update a solution on your machine: `python tools/update_solution.py path/to/Billing`.
 
