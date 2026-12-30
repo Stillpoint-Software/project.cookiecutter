@@ -36,3 +36,14 @@ jobs:
           node-version: 24
       - run: pip install cookiecutter==2.7.1
       - run: python tests/check_variants.py ${{ matrix.variant }}
+
+  repo-models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: pip install cookiecutter==2.7.1
+      - run: dotnet tool install --global nbgv --version 3.10.94
+      - run: python tests/check_repo_models.py

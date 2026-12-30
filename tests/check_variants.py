@@ -59,7 +59,8 @@ STEPS = {
 
 
 def run(args: list[str], cwd: Path) -> tuple[int, str]:
-    env = {**os.environ, "PYTHONUTF8": "1"}
+    # CI stops the template from creating a repository.
+    env = {**os.environ, "CI": "true", "PYTHONUTF8": "1"}
     done = subprocess.run(
         args, cwd=cwd, env=env, text=True, encoding="utf-8", errors="replace",
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -80,7 +81,6 @@ def check(name: str, root: Path) -> tuple[str | None, str]:
         "company_name": "Acme",
         "area_name": "Billing",
         "domain_name": "Orders",
-        "github_organization": "acme",
         **VARIANTS[name],
     }
     code, output = run(

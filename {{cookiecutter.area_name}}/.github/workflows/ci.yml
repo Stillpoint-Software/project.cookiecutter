@@ -1,0 +1,41 @@
+name: __SOLUTION__ CI
+
+on:
+  pull_request:
+    paths: #mono
+      - "__PATH__/**" #mono
+      - ".github/workflows/__PREFIX__ci.yml" #mono
+  push:
+    branches: [main]
+    paths: #mono
+      - "__PATH__/**" #mono
+      - ".github/workflows/__PREFIX__ci.yml" #mono
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: __PATH__
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the version number counts commits
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build __SOLUTION__.slnx -c Release
+      - run: dotnet format __SOLUTION__.slnx --verify-no-changes --no-restore
+      - run: dotnet test __SOLUTION__.slnx -c Release --no-build
+      - name: Check that the API description is up to date #openapi
+        run: | #openapi
+          test -d docs/api || exit 0 #openapi
+          dotnet build __API__ -c Release -p:GenerateOpenApi=true #openapi
+          git add --intent-to-add docs/api #openapi
+          git diff --exit-code docs/api #openapi
