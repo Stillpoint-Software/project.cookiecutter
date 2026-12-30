@@ -1,0 +1,25 @@
+{%- set d = cookiecutter.domain_name -%}
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="nuget.config" />
+    <File Path="README.md" />
+    <File Path="version.json" />
+  </Folder>
+  <Project Path="LocalHost/LocalHost.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Hosting/Hosting.csproj" />
+    <Project Path="src/Migrations/Migrations.csproj" />
+    <Project Path="src/{{d}}/{{d}}.csproj" />
+    <Project Path="src/{{d}}.Api/{{d}}.Api.csproj" />
+    <Project Path="src/{{d}}.Persistence/{{d}}.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/{{d}}.Api.Tests/{{d}}.Api.Tests.csproj" />
+    <Project Path="tests/{{d}}.Persistence.Integration.Tests/{{d}}.Persistence.Integration.Tests.csproj" />
+    <Project Path="tests/{{d}}.Tests/{{d}}.Tests.csproj" />
+  </Folder>
+</Solution>

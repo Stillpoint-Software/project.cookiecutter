@@ -1,0 +1,37 @@
+{%- set ns = cookiecutter.company_name ~ "." ~ cookiecutter.area_name -%}
+{%- set d = cookiecutter.domain_name -%}
+{%- set e = cookiecutter.entity_name -%}
+{%- set v = cookiecutter.__entity_camel -%}
+{%- set db = cookiecutter.database_name -%}
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>{{ns|lower}}.{{d|lower}}.api</UserSecretsId>
+{%- if cookiecutter.include_openapi %}
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+{%- endif %}
+  </PropertyGroup>
+{% if cookiecutter.include_openapi %}
+  <!-- Run "dotnet build -p:GenerateOpenApi=true" after you change an endpoint, and commit the result. -->
+  <PropertyGroup>
+    <OpenApiGenerateDocuments>$([MSBuild]::ValueOrDefault('$(GenerateOpenApi)', 'false'))</OpenApiGenerateDocuments>
+    <OpenApiGenerateDocumentsOnBuild>$(OpenApiGenerateDocuments)</OpenApiGenerateDocumentsOnBuild>
+    <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/../../docs/api</OpenApiDocumentsDirectory>
+  </PropertyGroup>
+{% endif %}
+  <ItemGroup>
+    <PackageReference Include="Hyperbee.Pipeline.AspNetCore" />
+    <PackageReference Include="Hyperbee.Pipeline.Validation.FluentValidation" />
+{%- if cookiecutter.include_openapi %}
+    <PackageReference Include="Swashbuckle.AspNetCore" />
+{%- endif %}
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hosting\Hosting.csproj" />
+    <ProjectReference Include="..\{{d}}\{{d}}.csproj" />
+    <ProjectReference Include="..\{{d}}.Persistence\{{d}}.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>
