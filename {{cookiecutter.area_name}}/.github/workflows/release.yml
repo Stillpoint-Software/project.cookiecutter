@@ -1,0 +1,40 @@
+name: __SOLUTION__ Release
+
+# Run this by hand on main. It tags the commit and creates a GitHub release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: __PREFIX__release
+
+jobs:
+  check:
+    if: github.ref_name == github.event.repository.default_branch
+    permissions:
+      contents: read
+    uses: ./.github/workflows/__PREFIX__ci.yml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the version number counts commits
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet tool install --global nbgv --version 3.10.94
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(nbgv get-version --project __PATH__ --variable SimpleVersion)
+          previous=$(git describe --tags --match '__TAG__v*' --abbrev=0 2>/dev/null || true)
+          gh release create "__TAG__v$version" \
+            --target "$GITHUB_SHA" \
+            --title "__SOLUTION__ $version" \
+            --generate-notes ${previous:+--notes-start-tag "$previous"}
