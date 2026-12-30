@@ -22,6 +22,8 @@ KEEP = {
     f"src/{DOMAIN}.Persistence/{DOMAIN}DbContext.cs": POSTGRES,
     f"src/{DOMAIN}.Persistence/MongoMappings.cs": not POSTGRES,
     "src/Migrations/Resources": POSTGRES,
+    "docs/site": {{ cookiecutter.include_docs }},
+    "docs/starlight": {{ cookiecutter.include_docs }},
     "LICENSE": "{{ cookiecutter.license }}" == "MIT",
 }
 
