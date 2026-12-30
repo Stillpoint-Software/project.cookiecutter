@@ -1,0 +1,25 @@
+{%- set ns = cookiecutter.company_name ~ "." ~ cookiecutter.area_name -%}
+{%- set d = cookiecutter.domain_name -%}
+{%- set e = cookiecutter.entity_name -%}
+{%- set v = cookiecutter.__entity_camel -%}
+{%- set db = cookiecutter.database_name -%}
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <UserSecretsId>{{ns|lower}}.migrations</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\**" />
+{%- if cookiecutter.database == "PostgreSql" %}
+    <PackageReference Include="Hyperbee.Migrations.Providers.Postgres" />
+{%- else %}
+    <PackageReference Include="Hyperbee.Migrations.Providers.MongoDB" />
+{%- endif %}
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Hosting\Hosting.csproj" />
+  </ItemGroup>
+
+</Project>

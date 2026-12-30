@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="$(AssemblyName).Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Hyperbee.Pipeline" />
+    <PackageReference Include="Hyperbee.Pipeline.Validation.FluentValidation" />
+  </ItemGroup>
+
+</Project>

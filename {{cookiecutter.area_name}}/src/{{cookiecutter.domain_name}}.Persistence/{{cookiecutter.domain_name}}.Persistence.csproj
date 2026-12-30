@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+{%- if cookiecutter.database == "PostgreSql" %}
+    <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />
+{%- else %}
+    <PackageReference Include="Aspire.MongoDB.Driver" />
+{%- endif %}
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\{{cookiecutter.domain_name}}\{{cookiecutter.domain_name}}.csproj" />
+    <ProjectReference Include="..\Hosting\Hosting.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Hyperbee.Pipeline.TestHelpers" />
+    <PackageReference Include="NSubstitute" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\{{cookiecutter.domain_name}}\{{cookiecutter.domain_name}}.csproj" />
+  </ItemGroup>
+
+</Project>

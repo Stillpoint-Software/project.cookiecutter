@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" />
+    <PackageReference Include="Testcontainers.{% if cookiecutter.database == "PostgreSql" %}PostgreSql{% else %}MongoDb{% endif %}" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Migrations\Migrations.csproj" />
+    <ProjectReference Include="..\..\src\{{cookiecutter.domain_name}}.Persistence\{{cookiecutter.domain_name}}.Persistence.csproj" />
+  </ItemGroup>
+
+</Project>

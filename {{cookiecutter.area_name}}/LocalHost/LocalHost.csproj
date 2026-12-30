@@ -1,0 +1,25 @@
+{%- set ns = cookiecutter.company_name ~ "." ~ cookiecutter.area_name -%}
+{%- set d = cookiecutter.domain_name -%}
+{%- set e = cookiecutter.entity_name -%}
+{%- set v = cookiecutter.__entity_camel -%}
+{%- set db = cookiecutter.database_name -%}
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>{{ns|lower}}.localhost</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <!-- Aspire 17.0.2 brings in 18.1.0, which has a known vulnerability. Remove this when Aspire moves on. -->
+    <PackageReference Include="YamlDotNet" />
+{%- if cookiecutter.database == "PostgreSql" %}
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+{%- else %}
+    <PackageReference Include="Aspire.Hosting.MongoDB" />
+{%- endif %}
+  </ItemGroup>
+
+</Project>

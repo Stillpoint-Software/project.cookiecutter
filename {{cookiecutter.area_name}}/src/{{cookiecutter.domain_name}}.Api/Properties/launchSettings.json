@@ -1,0 +1,18 @@
+{%- set ns = cookiecutter.company_name ~ "." ~ cookiecutter.area_name -%}
+{%- set d = cookiecutter.domain_name -%}
+{%- set e = cookiecutter.entity_name -%}
+{%- set v = cookiecutter.__entity_camel -%}
+{%- set db = cookiecutter.database_name -%}
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5180",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}
